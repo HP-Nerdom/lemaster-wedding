@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jess and Derrick's honeymoon fund</title>
+<meta name="description" content="Help send Jess and Derrick on their honeymoon.">
+<!-- Asks search engines not to list this page -->
+<meta name="robots" content="noindex">
+<!-- What shows up when the link is texted or posted -->
+<meta property="og:title" content="Jess and Derrick's honeymoon fund">
+<meta property="og:description" content="Help send us on our honeymoon.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hp-nerdom.github.io/lemaster-wedding/">
+<meta property="og:image" content="https://hp-nerdom.github.io/lemaster-wedding/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Yeseva+One&display=swap">
+<style>
+  :root { --sky: #FDE3EA; --leaf: #123D28; --bloom: #B0184F; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    background: var(--sky); color: var(--leaf);
+    font: 400 1.25rem/1.5 "Alegreya Sans", "Segoe UI", sans-serif;
+  }
+  main {
+    width: 100%; max-width: 1120px; margin: 0 auto; padding: clamp(40px, 8vw, 96px) 24px 32px;
+    display: grid; gap: 40px 64px;
+  }
+  .intro .names { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.25; font-weight: 700; color: var(--bloom); }
+  h1 {
+    margin: 0; font: 400 clamp(2.75rem, 9vw, 4.75rem)/1.04 "Yeseva One", Georgia, serif;
+    text-wrap: balance;
+  }
+  .intro p { max-width: 32em; margin: 24px 0 0; }
+  .ways { display: grid; gap: 20px; align-content: start; }
+  .way { background: #fff; border-radius: 10px; padding: 24px; text-align: center; }
+  .way h2 { margin: 0 0 12px; font: 400 1.75rem/1.2 "Yeseva One", Georgia, serif; }
+  .way img { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto; }
+  .way p { overflow-wrap: anywhere; margin: 12px 0 0; font-size: 1.125rem; line-height: 1.4; }
+  .button {
+    display: inline-block; margin-top: 16px; padding: 12px 24px; border-radius: 8px;
+    background: var(--leaf); color: #fff; font-weight: 700; text-decoration: none;
+  }
+  .plain { background: #fff; color: var(--leaf); border: 2px solid var(--leaf); font: inherit; font-weight: 700; cursor: pointer; }
+  .plain:hover { color: #fff; }
+  .button:hover { background: var(--bloom); }
+  .button:focus-visible { outline: 3px solid var(--bloom); outline-offset: 3px; }
+  .note { margin: 0; font-size: 1.125rem; }
+  [hidden] { display: none !important; }
+  .meadow { margin-top: auto; height: max(200px, 35vw); background: url("meadow.svg") center bottom / cover no-repeat; }
+  @media (min-width: 860px) {
+    main { max-width: 860px; }
+    .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <section class="intro">
+    <p class="names">Jess and Derrick, April 10, 2027</p>
+    <h1>Send us on our honeymoon</h1>
+    <p>Celebrating with you is the best gift we could ask for. If you’d like to give something more, we’d love a little help with our honeymoon in place of wedding gifts.</p>
+    <p>Any amount means so much to us. Thank you for being part of our day.</p>
+    <p>Before you send, check that the name in your app is ours. Payments usually can’t be undone.</p>
+  </section>
+
+  <section class="ways" aria-label="Ways to give">
+    <div class="way" id="zelle" hidden>
+      <h2>Zelle</h2>
+      <img alt="Zelle QR code">
+      <p>Open Zelle in your bank’s app and scan this code. The name should show as Jessica Paterson.</p>
+      <a class="button" hidden>Open Zelle</a>
+      <p>On your phone? You can also copy our Zelle email and paste it into your bank’s app.</p>
+      <button class="button plain" id="copy" type="button">Copy Zelle email</button>
+      <p id="copied" role="status" hidden></p>
+    </div>
+
+    <div class="way" id="venmo" hidden>
+      <h2>Venmo</h2>
+      <img alt="Venmo QR code">
+      <p>Scan this code with your phone camera. The username should show as @lemasterwedding2027. Paying from your bank or Venmo balance avoids the credit card fee.</p>
+      <a class="button" hidden>Open Venmo</a>
+    </div>
+
+    <p class="note" id="soon" hidden></p>
+  </section>
+</main>
+
+<div class="meadow" aria-hidden="true"></div>
+
+<script>
+  /* ---------------- SETTINGS YOU CAN CHANGE ----------------
+     Both are optional. They add a button for guests who are
+     already on their phone and can't scan their own screen.   */
+
+  const VENMO_USERNAME = "lemasterwedding2027";  // no @
+  const ZELLE_LINK = "https://enroll.zellepay.com/qr-codes?data=eyJ0b2tlbiI6ImxlbWFzdGVyd2VkZGluZzIwMjdAZ21haWwuY29tIiwibmFtZSI6Ikplc3NpY2EgUGF0ZXJzb24iLCJhY3Rpb24iOiJQYXltZW50In0=";  // the web link stored inside the Zelle QR code
+
+  /* ---------------------------------------------------------
+     The QR codes show up by themselves once you upload images
+     named zelle-qr and venmo-qr (png, jpg or jpeg).           */
+
+  function findImage(name) {
+    const tries = ["png", "jpg", "jpeg", "PNG", "JPG"].map(ext => name + "." + ext);
+    return new Promise(resolve => {
+      (function next() {
+        const file = tries.shift();
+        if (!file) return resolve(null);
+        const test = new Image();
+        test.onload = () => resolve(file);
+        test.onerror = next;
+        test.src = file;
+      })();
+    });
+  }
+
+  async function setUp(id, link) {
+    const card = document.getElementById(id);
+    const file = await findImage(id + "-qr");
+    if (!file && !link) return false;
+    const img = card.querySelector("img");
+    if (file) img.src = file;
+    else { img.hidden = true; card.querySelector("p").hidden = true; }
+    if (link) {
+      const button = card.querySelector(".button");
+      button.href = link;
+      button.hidden = false;
+    }
+    card.hidden = false;
+    return true;
+  }
+
+  // Reads the Zelle email out of ZELLE_LINK, so it only has to be changed in one place
+  document.getElementById("copy").addEventListener("click", async () => {
+    const message = document.getElementById("copied");
+    const email = JSON.parse(atob(new URL(ZELLE_LINK).searchParams.get("data"))).token;
+    try {
+      await navigator.clipboard.writeText(email);
+      message.textContent = "Copied: " + email;
+    } catch {
+      message.textContent = "Our Zelle email is " + email;
+    }
+    message.style.overflowWrap = "anywhere";
+    message.hidden = false;
+  });
+
+  const venmoLink = VENMO_USERNAME ? "https://venmo.com/u/" + encodeURIComponent(VENMO_USERNAME.replace(/^@/, "")) : "";
+
+  Promise.all([setUp("zelle", ZELLE_LINK), setUp("venmo", venmoLink)]).then(([zelle, venmo]) => {
+    const soon = document.getElementById("soon");
+    if (zelle && venmo) return;
+    soon.textContent = zelle ? "Prefer Venmo? It will be here soon."
+      : venmo ? "Prefer Zelle? It will be here soon."
+      : "Zelle and Venmo will be here soon. Please check back.";
+    soon.hidden = false;
+  });
+</script>
+</body>
+</html>
